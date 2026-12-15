@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Class News</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>Class News</h1>
+
+    <form id="post-form">
+      <h2 id="form-title">New post</h2>
+
+      <label for="author">Your name</label>
+      <input id="author" type="text" maxlength="30" required>
+
+      <label for="title">Title</label>
+      <input id="title" type="text" maxlength="80" required>
+
+      <label for="text">Text</label>
+      <textarea id="text" rows="3" maxlength="500" required></textarea>
+
+      <div class="actions">
+        <button id="submit" type="submit">Publish</button>
+        <button id="cancel" type="button" class="secondary" hidden>Cancel</button>
+      </div>
+
+      <p id="form-message" class="error" role="alert"></p>
+    </form>
+
+    <div class="list-header">
+      <h2>All posts</h2>
+      <button id="refresh" type="button" class="secondary">Refresh</button>
+    </div>
+
+    <div id="status" role="status"></div>
+    <ul id="posts"></ul>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
