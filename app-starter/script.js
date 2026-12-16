@@ -1,6 +1,6 @@
 // Class News. README.md explains every step.
 // The code for the page is ready. You write the parts marked TODO: the requests.
-const API = "https://class-news-api.potatai123.workers.dev";
+const API = "https://class-news-api.potatai123.workers.dev"; //basic url
 
 // ---------- elements (ready) ----------
 const form = document.getElementById("post-form");
@@ -36,7 +36,14 @@ async function request(path, options) {
   // TODO 2: read the JSON into data
   // TODO 3: if response.ok is false, throw new Error(data.error)
   // TODO 4: return data
+
+  const response = await fetch(API + path, options);
+  const data = await response.json()
+  if(!response.ok){throw new Error (data.error)}
+  else{return data}
 }
+//testing the function
+request('/posts').then(console.log)
 
 // ---------- Step 2: show the posts (GET) ----------
 // Ready: builds one element with a text.
@@ -84,6 +91,15 @@ function renderPosts(posts) {
 async function loadPosts() {
   // TODO (Step 2): get the posts with request("/posts") and give them to renderPosts
   // TODO (Step 3): call showLoading() first, then use try / catch with showError
+
+  try{
+    showLoading()
+    const posts = await request('/posts'); //&delay=5000 --> delay until it loads completely
+    renderPosts(posts)
+  }catch(e){
+    showError('ERROR')
+  }
+
 }
 
 // ---------- Step 3: loading and error (ready) ----------
@@ -102,7 +118,7 @@ function showLoading() {
 }
 
 function showError(message) {
-  statusBox.className = "error";
+  statusBox.className = "error"; //using className will override the class attribute
   statusBox.textContent = "Error: " + message + " ";
   statusBox.append(createButton("Retry", "secondary", loadPosts));
 }
@@ -112,6 +128,15 @@ function sendJson(path, method, body, key) {
   // TODO 1: make headers with "Content-Type": "application/json"
   // TODO 2: if there is a key, add the header "X-Post-Key"
   // TODO 3: return request(path, { method, headers, body }) with the body as JSON text
+
+  const headers = {"Content-Type":"application/json"}
+
+  if (key){
+    headers["X-Post-Key"] = key
+  }
+  return request(path, {method, headers, body: JSON.stringify(body)})
+
+
 }
 
 async function submitForm(event) {
@@ -130,8 +155,18 @@ async function submitForm(event) {
     // TODO 3: save the name: localStorage.setItem("newsAuthor", author)
     // (Step 6 adds the PUT for editing here)
 
+    const response = await fetch(API + '/posts', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({author, title, text})
+    })
+
+    const data = await response.json()
+    saveKey(data.id, data.key);
+
     resetForm();
     await loadPosts();
+
   } catch (error) {
     formMessage.textContent = error.message;
   } finally {
@@ -145,6 +180,29 @@ async function deletePost(id) {
   // TODO 2: in try: request("/posts/" + id) with method "DELETE" and the header X-Post-Key
   // TODO 3: if editingId is this id, call resetForm()
   // TODO 4: load the posts again; in catch call showError
+
+  if(editingId === id) resetForm()
+
+  try{
+    const userConfirmed = confirm("Delete this post?")
+    if (userConfirmed){
+      await request("/posts/" + id, {
+        method: "DELETE", headers: {'X-Post-Key': getKeys()[id]}
+      });
+
+      loadPosts()
+    }
+
+  }catch(e){
+    showError(e)
+  }
+
+  //edge case --> 
+
+  
+
+
+
 }
 
 // ---------- Step 6: edit a post (PUT) ----------
@@ -181,6 +239,17 @@ async function renamePost(post) {
   // TODO 1: ask prompt("New title:", post.title), stop if the answer is null
   // TODO 2: in try: PATCH only { title } with sendJson and the key, then load the posts
   // TODO 3: in catch call showError
+
+  const title = prompt("New title:", post.title)
+  if(title === null) return;
+
+   try{
+    await sendJson("/posts/" + post.id, "PATCH", {title}, getKeys()[post.id])
+    await loadPosts();
+
+   }catch(e){
+    showError(error.message);
+   }
 }
 
 // ---------- events and start (ready) ----------
